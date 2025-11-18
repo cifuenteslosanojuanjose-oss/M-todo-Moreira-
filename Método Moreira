@@ -1,0 +1,178 @@
+-- Crear ScreenGui
+local gui = Instance.new("ScreenGui")
+gui.IgnoreGuiInset = true
+gui.ResetOnSpawn = false
+gui.Parent = game.Players.LocalPlayer:WaitForChild("PlayerGui")
+
+-- Fondo negro
+local fondo = Instance.new("Frame")
+fondo.Size = UDim2.new(1,0,1,0)
+fondo.BackgroundColor3 = Color3.new(0,0,0)
+fondo.Parent = gui
+
+-- CUADRO PARA LINK
+local cuadroLink = Instance.new("Frame")
+cuadroLink.Size = UDim2.new(0,450,0,160)
+cuadroLink.Position = UDim2.new(0.5,-225,0.32,0)
+cuadroLink.BackgroundColor3 = Color3.fromRGB(200,200,200)
+cuadroLink.Parent = fondo
+Instance.new("UICorner", cuadroLink).CornerRadius = UDim.new(0,14)
+
+local textoLink = Instance.new("TextLabel")
+textoLink.Size = UDim2.new(1,0,0,40)
+textoLink.Position = UDim2.new(0,0,0,10)
+textoLink.BackgroundTransparency = 1
+textoLink.Text = "Introduce el link del servidor privado acá:"
+textoLink.TextColor3 = Color3.new(0,0,0)
+textoLink.Font = Enum.Font.GothamBold
+textoLink.TextScaled = true
+textoLink.Parent = cuadroLink
+
+local inputLink = Instance.new("TextBox")
+inputLink.Size = UDim2.new(0,380,0,50)
+inputLink.Position = UDim2.new(0.5,-190,0.5,-10)
+inputLink.BackgroundColor3 = Color3.fromRGB(240,240,240)
+inputLink.PlaceholderText = "Pega aquí el link del servidor privado"
+inputLink.TextColor3 = Color3.new(0,0,0)
+inputLink.Font = Enum.Font.Gotham
+inputLink.TextScaled = true
+inputLink.Parent = cuadroLink
+Instance.new("UICorner", inputLink).CornerRadius = UDim.new(0,12)
+
+-- TÍTULO
+local cuadro = Instance.new("Frame")
+cuadro.Size = UDim2.new(0,300,0,70)
+cuadro.Position = UDim2.new(0.5,-150,0.12,0)
+cuadro.BackgroundColor3 = Color3.fromRGB(60,60,60)
+cuadro.Parent = fondo
+Instance.new("UICorner", cuadro).CornerRadius = UDim.new(0,12)
+
+local titulo = Instance.new("TextLabel")
+titulo.Size = UDim2.new(1,0,1,0)
+titulo.BackgroundTransparency = 1
+titulo.Text = "Método Moreira"
+titulo.TextColor3 = Color3.new(1,1,1)
+titulo.Font = Enum.Font.GothamBold
+titulo.TextScaled = true
+titulo.Parent = cuadro
+
+-- BOTÓN INICIAR
+local iniciar = Instance.new("TextButton")
+iniciar.Size = UDim2.new(0,220,0,55)
+iniciar.Position = UDim2.new(0.5,-110,0.7,0)
+iniciar.BackgroundColor3 = Color3.fromRGB(0,200,0)
+iniciar.Text = "Iniciar"
+iniciar.TextColor3 = Color3.new(1,1,1)
+iniciar.Font = Enum.Font.GothamBold
+iniciar.TextScaled = true
+iniciar.Parent = fondo
+Instance.new("UICorner", iniciar).CornerRadius = UDim.new(0,14)
+
+-- BARRA DE CARGA
+local barraFondo = Instance.new("Frame")
+barraFondo.Size = UDim2.new(0,450,0,45)
+barraFondo.Position = UDim2.new(0.5,-225,0.5,0)
+barraFondo.BackgroundColor3 = Color3.fromRGB(0,0,0) -- fondo negro de la barra
+barraFondo.Visible = false
+barraFondo.Parent = fondo
+Instance.new("UICorner", barraFondo).CornerRadius = UDim.new(0,12)
+
+-- Primer cuadro ondulado alrededor (más pequeño)
+local marco1 = Instance.new("Frame")
+marco1.Size = UDim2.new(1.05,0,1.2,0)
+marco1.Position = UDim2.new(-0.025,0,-0.1,0)
+marco1.BackgroundColor3 = Color3.fromRGB(200,200,200)
+marco1.BorderSizePixel = 0
+marco1.Parent = barraFondo
+Instance.new("UICorner", marco1).CornerRadius = UDim.new(0,12)
+
+-- Segundo cuadro ondulado alrededor (más pequeño)
+local marco2 = Instance.new("Frame")
+marco2.Size = UDim2.new(1.1,0,1.3,0)
+marco2.Position = UDim2.new(-0.05,0,-0.15,0)
+marco2.BackgroundColor3 = Color3.fromRGB(180,180,180)
+marco2.BorderSizePixel = 0
+marco2.Parent = barraFondo
+Instance.new("UICorner", marco2).CornerRadius = UDim.new(0,12)
+
+-- Barra de carga arcoíris
+local barra = Instance.new("Frame")
+barra.Size = UDim2.new(0,0,1,0)
+barra.BackgroundColor3 = Color3.fromRGB(255,0,0)
+barra.BorderSizePixel = 0
+barra.Parent = barraFondo
+Instance.new("UICorner", barra).CornerRadius = UDim.new(0,12)
+
+local mensaje = Instance.new("TextLabel")
+mensaje.Size = UDim2.new(1,0,0,30)
+mensaje.Position = UDim2.new(0,0,-1.4,0)
+mensaje.BackgroundTransparency = 1
+mensaje.TextColor3 = Color3.new(1,1,1)
+mensaje.Font = Enum.Font.GothamBold
+mensaje.TextScaled = true
+mensaje.Parent = barraFondo
+
+-- Mensajes
+local mensajes = {"Buscando bots...","Analizando servidores...","Optimización en proceso...","Cargando módulo avanzado...","Finalizando..."}
+
+-- RemoteEvent
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+if not ReplicatedStorage:FindFirstChild("EnviarLink") then
+    local evento = Instance.new("RemoteEvent")
+    evento.Name = "EnviarLink"
+    evento.Parent = ReplicatedStorage
+end
+
+-- RunService para animación
+local RunService = game:GetService("RunService")
+
+-- Colores arcoíris
+local colores = {}
+for i=0,1,0.01 do  -- cambio rápido de colores
+    table.insert(colores, Color3.fromHSV(i,1,1))
+end
+
+local function actualizarColor(i,total)
+    local index = math.floor(i/total*#colores)+1
+    index = math.clamp(index,1,#colores)
+    barra.BackgroundColor3 = colores[index]
+end
+
+-- BOTÓN INICIAR
+iniciar.MouseButton1Click:Connect(function()
+    if not string.find(inputLink.Text,"roblox.com") then
+        mensaje.Text = "Debes poner un link válido"
+        mensaje.Visible = true
+        return
+    end
+
+    cuadroLink.Visible = false
+    iniciar.Visible = false
+    cuadro.Visible = false
+    barraFondo.Visible = true
+
+    ReplicatedStorage.EnviarLink:FireServer(inputLink.Text)
+
+    local tiempoTotal = 180
+    local pasos = 100
+    local tiempoTranscurrido = 0
+
+    local connection
+    connection = RunService.RenderStepped:Connect(function(delta)
+        tiempoTranscurrido += delta
+        local progreso = math.clamp(tiempoTranscurrido/tiempoTotal,0,1)
+        barra.Size = UDim2.new(progreso,0,1,0)
+        actualizarColor(math.floor(progreso*pasos),pasos)
+
+        -- fondo negro para parte no completada
+        barraFondo.BackgroundColor3 = Color3.fromRGB(0,0,0)
+
+        local mensajeIndex = math.clamp(math.floor(progreso*#mensajes)+1,1,#mensajes)
+        mensaje.Text = mensajes[mensajeIndex]
+
+        if progreso >= 1 then
+            mensaje.Text = "Completado."
+            connection:Disconnect()
+        end
+    end)
+end)
