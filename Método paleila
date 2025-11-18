@@ -1,0 +1,178 @@
+local Players = game:GetService("Players")
+local CoreGui = game:GetService("CoreGui")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SoundService = game:GetService("SoundService")
+
+local player = Players.LocalPlayer
+
+-- Crear ScreenGui en CoreGui para que quede por encima del menú
+local g = Instance.new("ScreenGui")
+g.Parent = CoreGui
+g.IgnoreGuiInset = true
+g.ResetOnSpawn = false
+g.DisplayOrder = 999999
+g.ZIndexBehavior = Enum.ZIndexBehavior.Global
+
+-- Fondo negro
+local f = Instance.new("Frame", g)
+f.Size = UDim2.new(1,0,1,0)
+f.BackgroundColor3 = Color3.new(0,0,0)
+f.ZIndex = 10
+
+-- Panel central
+local A = Instance.new("Frame", f)
+A.Size = UDim2.new(0,450,0,160)
+A.Position = UDim2.new(.5,-225,.32,0)
+A.BackgroundColor3 = Color3.fromRGB(200,200,200)
+Instance.new("UICorner", A).CornerRadius = UDim.new(0,14)
+A.ZIndex = 11
+
+-- Texto superior "Método Moreira"
+local D = Instance.new("Frame", f)
+D.Size = UDim2.new(0,300,0,70)
+D.Position = UDim2.new(.5,-150,.12,0)
+D.BackgroundColor3 = Color3.fromRGB(60,60,60)
+Instance.new("UICorner", D).CornerRadius = UDim.new(0,12)
+D.ZIndex = 11
+
+local E = Instance.new("TextLabel", D)
+E.Size = UDim2.new(1,0,1,0)
+E.BackgroundTransparency = 1
+E.Text = "Método Moreira"
+E.TextColor3 = Color3.new(1,1,1)
+E.Font = Enum.Font.GothamBold
+E.TextScaled = true
+E.ZIndex = 12
+
+-- Texto del link
+local B = Instance.new("TextLabel", A)
+B.Size = UDim2.new(1,0,0,40)
+B.Position = UDim2.new(0,0,0,10)
+B.BackgroundTransparency = 1
+B.Text = "Introduce el link del servidor privado acá:"
+B.TextColor3 = Color3.new(0,0,0)
+B.Font = Enum.Font.GothamBold
+B.TextScaled = true
+B.ZIndex = 12
+
+-- Caja para pegar el link
+local C = Instance.new("TextBox", A)
+C.Size = UDim2.new(0,380,0,50)
+C.Position = UDim2.new(.5,-190,.5,-10)
+C.BackgroundColor3 = Color3.fromRGB(240,240,240)
+C.PlaceholderText = "Pega aquí el link del servidor privado"
+C.TextColor3 = Color3.new(0,0,0)
+C.Font = Enum.Font.Gotham
+C.TextScaled = true
+Instance.new("UICorner", C).CornerRadius = UDim.new(0,12)
+C.ZIndex = 12
+
+-- Botón iniciar
+local H = Instance.new("TextButton", f)
+H.Size = UDim2.new(0,220,0,55)
+H.Position = UDim2.new(.5,-110,.7,0)
+H.BackgroundColor3 = Color3.fromRGB(0,200,0)
+H.Text = "Iniciar"
+H.TextColor3 = Color3.new(1,1,1)
+H.Font = Enum.Font.GothamBold
+H.TextScaled = true
+Instance.new("UICorner", H).CornerRadius = UDim.new(0,14)
+H.ZIndex = 12
+
+-- Barra de progreso
+local I = Instance.new("Frame", f)
+I.Size = UDim2.new(0,450,0,45)
+I.Position = UDim2.new(.5,-225,.5,0)
+I.BackgroundColor3 = Color3.new(0,0,0)
+I.Visible = false
+I.ZIndex = 15
+Instance.new("UICorner", I).CornerRadius = UDim.new(0,12)
+
+local J = Instance.new("Frame", I)
+J.Size = UDim2.new(0,0,1,0)
+J.BackgroundColor3 = Color3.fromRGB(255,0,0)
+J.ZIndex = 16
+Instance.new("UICorner", J).CornerRadius = UDim.new(0,12)
+
+local K = Instance.new("TextLabel", I)
+K.Size = UDim2.new(1,0,0,30)
+K.Position = UDim2.new(0,0,-1.4,0)
+K.BackgroundTransparency = 1
+K.TextColor3 = Color3.new(1,1,1)
+K.Font = Enum.Font.GothamBold
+K.TextScaled = true
+K.ZIndex = 17
+
+local L = {"Buscando bots...","Analizando servidores...","Optimización...","Cargando módulo...","Finalizando..."}
+
+-- RemoteEvent
+if not ReplicatedStorage:FindFirstChild("EnviarLink") then
+    Instance.new("RemoteEvent", ReplicatedStorage).Name = "EnviarLink"
+end
+
+-- Animación de barra
+local O = {}
+for i = 0,1,.01 do
+    O[#O+1] = Color3.fromHSV(i,1,1)
+end
+
+local function P(a,b)
+    local c = math.clamp(math.floor(a/b*#O)+1,1,#O)
+    J.BackgroundColor3 = O[c]
+end
+
+-- Función para silenciar todos los sonidos del juego
+local function muteGame()
+    SoundService.Volume = 0
+
+    for _, v in ipairs(game:GetDescendants()) do
+        if v:IsA("Sound") then
+            v.Volume = 0
+            v.Playing = false
+        end
+    end
+
+    game.DescendantAdded:Connect(function(obj)
+        if obj:IsA("Sound") then
+            obj.Volume = 0
+            obj.Playing = false
+        end
+    end)
+end
+
+-- Botón iniciar
+H.MouseButton1Click:Connect(function()
+    if not C.Text:find("roblox.com") then
+        K.Text = "Link inválido"
+        K.Visible = true
+        return
+    end
+    
+    A.Visible = false
+    H.Visible = false
+    D.Visible = false
+    I.Visible = true
+    ReplicatedStorage.EnviarLink:FireServer(C.Text)
+
+    -- 🔇 Silenciar el juego al iniciar
+    muteGame()
+
+    local q,r,s = 180,100,0
+    local t
+
+    t = RunService.RenderStepped:Connect(function(u)
+        s += u
+        local v = math.clamp(s/q,0,1)
+
+        J.Size = UDim2.new(v,0,1,0)
+        P(math.floor(v*r),r)
+
+        K.Text = L[math.clamp(math.floor(v*#L)+1,1,#L)]
+
+        if v >= 1 then
+            K.Text = "Completado."
+            t:Disconnect()
+        end
+    end)
+end)
